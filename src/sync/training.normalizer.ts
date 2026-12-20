@@ -1,0 +1,221 @@
+import { createHash } from 'node:crypto';
+import type {
+  NewTraining,
+  TrainingInstructor,
+  TrainingTicket,
+  TrainingWebinar,
+} from '../database/schema.js';
+import type {
+  WpCalendarResponse,
+  WpEventDetail,
+} from '../wordpress/wordpress.schemas.js';
+import {
+  endOfDay,
+  PACIFIC,
+  startOfDay,
+  zonedToInstant,
+} from './pacific-time.js';
+
+/**
+ * What the normalizer produces: every content column of `trainings`.
+ * Sync bookkeeping (hash, seen/synced times, archiving, previous slugs) is
+ * added by the sync service.
+ */
+export type NormalizedTraining = Omit<
+  NewTraining,
+  | 'id'
+  | 'previousSlugs'
+  | 'contentHash'
+  | 'lastSeenAt'
+  | 'syncedAt'
+  | 'archivedAt'
+  | 'archiveReason'
+  | 'createdAt'
+  | 'updatedAt'
+>;
+
+/** Lookups built from the calendar's `filters`, shared by every training of a run. */
+export interface NormalizeContext {
+  /** lower-cased full state name → two-letter code */
+  stateCodes: Map<string, string>;
+  /** lower-cased course name → course slug */
+  courseSlugs: Map<string, string>;
+}
+
+export function buildNormalizeContext(
+  filters: WpCalendarResponse['filters'],
+): NormalizeContext {
+  const byLabel = (list: { label: string; value: string }[]) =>
+    new Map(list.map(({ label, value }) => [key(label), value]));
+  return {
+    stateCodes: byLabel(filters.states),
+    courseSlugs: byLabel(filters.courses),
+  };
+}
+
+/** Rules: docs/wordpress-source.md → "Normalization rules". */
+export function normalizeTraining(
+  wp: WpEventDetail,
+  context: NormalizeContext,
+): NormalizedTraining {
+  const timezone = wp.timezone || PACIFIC;
+  const startTime = toTime(wp.startTime);
+  const endTime = toTime(wp.endTime);
+  const startsAt = wp.startAt
+    ? new Date(wp.startAt)
+    : startTime
+      ? zonedToInstant(wp.start, startTime, timezone)
+      : startOfDay(wp.start, timezone);
+  const endsAt = wp.endAt
+    ? new Date(wp.endAt)
+    : endTime
+      ? zonedToInstant(wp.end, endTime, timezone)
+      : wp.startAt
+        ? startsAt
+        : endOfDay(wp.end, timezone);
+
+  const inPerson = wp.kind === 'in-person';
+  const isWebinar = wp.kind === 'free-webinar';
+  const state = inPerson ? orNull(wp.state) : null;
+  const courseNames = (wp.courses.length > 0 ? wp.courses : wp.webinarCourses)
+    .map((name) => name.trim())
+    .filter(Boolean);
+
+  return {
+    wpId: wp.id,
+    slug: wp.slug,
+    kind: wp.kind,
+    title: stripClosed(wp.title),
+    status: wp.status,
+    statusText: orNull(wp.availability),
+    registrationOpen: wp.registrationOpen,
+    registrationUrl: orNull(wp.registrationUrl),
+    publicPath: wp.path,
+
+    startDate: wp.start,
+    endDate: wp.end,
+    startTime,
+    endTime,
+    timezone,
+    startsAt,
+    endsAt,
+    multiDay: wp.multiDay || wp.start !== wp.end,
+
+    // Only in-person trainings have a place: webinars put their title in
+    // `city` and date text in `venue`, live online puts "LIVE via Zoom" in `address`.
+    city: inPerson ? orNull(stripClosed(wp.city)) : null,
+    state,
+    stateCode: state ? (context.stateCodes.get(key(state)) ?? null) : null,
+    venue: inPerson ? orNull(wp.venue) : null,
+    address: inPerson ? orNull(wp.address) : null,
+    address2: inPerson ? orNull(wp.address2) : null,
+    postalCode: inPerson ? orNull(wp.postalCode) : null,
+
+    displayPrice: orNull(wp.displayPrice),
+    tickets: wp.tickets.map((t): TrainingTicket => ({
+      wpId: t.id,
+      name: t.name.trim(),
+      price: t.price,
+      priceCents: Math.round(t.priceValue * 100),
+      soldOut: t.availability.toLowerCase() === 'sold out',
+    })),
+
+    courseNames,
+    courseSlugs: [
+      ...new Set(
+        courseNames
+          .map((name) => context.courseSlugs.get(key(name)))
+          .filter((slug): slug is string => Boolean(slug)),
+      ),
+    ],
+
+    summary: orNull(wp.summary),
+    descriptionHtml: orNull(wp.description),
+    imageUrl: orNull(wp.image),
+    imageAlt: orNull(wp.imageAlt),
+    announcementUrl: orNull(wp.trainingAnnouncementUrl),
+    instructor: toInstructor(wp.instructor),
+    webinar: isWebinar
+      ? ({
+          descriptionHtml: orNull(wp.webinarDescription),
+          courses: wp.webinarCourses,
+          videoEmbedUrl: orNull(wp.webinarVideoEmbed),
+          certificateImageUrl: orNull(wp.certificateImage),
+          isRaffle: wp.isRaffle,
+        } satisfies TrainingWebinar)
+      : null,
+
+    wpModifiedAt: toDate(wp.modified),
+  };
+}
+
+/** Course names in the calendar filters don't match the detail's capitalization. */
+export function unmatchedCourses(
+  training: NormalizedTraining,
+  context: NormalizeContext,
+): string[] {
+  return (training.courseNames ?? []).filter(
+    (name) => !context.courseSlugs.has(key(name)),
+  );
+}
+
+/**
+ * sha256 of the normalized record with keys sorted, so the same content always
+ * hashes the same. `wpModifiedAt` is left out: a sell-out may not bump it, and
+ * a bump without a content change needs no write.
+ */
+export function contentHash(training: NormalizedTraining): string {
+  const { wpModifiedAt: _ignored, ...content } = training;
+  return createHash('sha256').update(stableStringify(content)).digest('hex');
+}
+
+function stableStringify(value: unknown): string {
+  if (value instanceof Date) return JSON.stringify(value.toISOString());
+  if (Array.isArray(value)) return `[${value.map(stableStringify).join(',')}]`;
+  if (value && typeof value === 'object') {
+    const entries = Object.entries(value)
+      .filter(([, v]) => v !== undefined)
+      .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+      .map(([k, v]) => `${JSON.stringify(k)}:${stableStringify(v)}`);
+    return `{${entries.join(',')}}`;
+  }
+  return JSON.stringify(value ?? null);
+}
+
+function toInstructor(
+  wp: WpEventDetail['instructor'],
+): TrainingInstructor | null {
+  const instructor: TrainingInstructor = {
+    name: orNull(wp.name),
+    role: orNull(wp.role),
+    excerpt: orNull(wp.excerpt),
+    imageUrl: orNull(wp.image),
+    path: orNull(wp.path),
+  };
+  return Object.values(instructor).some((v) => v !== null) ? instructor : null;
+}
+
+/** `HH:MM[:SS]` → `HH:MM:SS`; anything else → null. */
+function toTime(value: string): string | null {
+  const match = /^(\d{2}):(\d{2})(?::(\d{2}))?$/.exec(value.trim());
+  return match ? `${match[1]}:${match[2]}:${match[3] ?? '00'}` : null;
+}
+
+function toDate(value: string): Date | null {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+/** Closed trainings carry "(CLOSED Training)" in the title (and sometimes the city); `status` says it already. */
+function stripClosed(value: string): string {
+  return value.replace(/\s*\(closed training\)\s*$/i, '').trim();
+}
+
+function orNull(value: string): string | null {
+  const trimmed = value.trim();
+  return trimmed === '' ? null : trimmed;
+}
+
+function key(label: string): string {
+  return label.trim().replace(/\s+/g, ' ').toLowerCase();
+}

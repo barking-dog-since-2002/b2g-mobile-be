@@ -1,0 +1,28 @@
+# Local development dependencies.
+#   Redis:                    docker compose up -d
+#   + offline Postgres:       docker compose --profile local-db up -d
+# The default database is Supabase (see .env.example).
+services:
+  redis:
+    image: redis:7-alpine
+    ports:
+      - '6379:6379'
+
+  postgres:
+    image: postgres:17-alpine
+    profiles: ['local-db']
+    environment:
+      POSTGRES_USER: b2g
+      POSTGRES_PASSWORD: b2g
+      POSTGRES_DB: b2g_mobile
+    ports:
+      - '5432:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U b2g -d b2g_mobile']
+      interval: 5s
+      retries: 10
+
+volumes:
+  pgdata:

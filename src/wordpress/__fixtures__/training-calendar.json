@@ -1,0 +1,328 @@
+{
+  "items": [
+    {
+      "id": 211129,
+      "slug": "coeur-dalene-idaho-closed-training-12162026",
+      "path": "/training/coeur-dalene-idaho-closed-training-12162026",
+      "kind": "in-person",
+      "start": "2026-12-16",
+      "end": "2026-12-23",
+      "city": "Coeur d’Alene, Idaho (CLOSED Training)",
+      "state": "Idaho",
+      "venue": "Kootenai County Sheriff's Office",
+      "address": "5500 N Government Wy., Coeur d'Alene, ID 83815",
+      "price": "",
+      "availability": "Closed",
+      "url": "http://bluegold.local/training/coeur-dalene-idaho-closed-training-12162026",
+      "image": "http://bluegold.local/wp-content/uploads/2026/07/Idaho-AB-Right.jpg",
+      "instructor": "Anthony Bandiero",
+      "time": "8:00 AM",
+      "description": "<p><strong>Mastering Search &amp; Seizure</strong><br>\nWednesday, December 16, 2026 |  8:00 AM - 5:00 PM<br>\n<strong>Mastering Search &amp; Seizure</strong><br>\nWednesday, December 23, 2026 |  8:00 AM - 5:00 PM</p>",
+      "summary": "Mastering Search &amp; Seizure Wednesday, December 16, 2026 | 8:00 AM &#8211; 5:00 PM Mastering Search &amp; Seizure Wednesday, December 23, 2026 | 8:00 AM &#8211; 5:00 PM",
+      "countdownAt": ""
+    },
+    {
+      "id": 226038,
+      "slug": "live-online-12212026",
+      "path": "/training/live-online-12212026",
+      "kind": "live-online",
+      "start": "2026-12-21",
+      "end": "2026-12-21",
+      "city": "Live Online",
+      "state": "",
+      "venue": "LIVE via Zoom | 8:00 AM – 6:00 PM CST",
+      "address": "Blue to Gold",
+      "price": "",
+      "availability": "",
+      "url": "http://bluegold.local/training/live-online-12212026/",
+      "image": "http://bluegold.local/wp-content/uploads/2025/11/CM-MPPP-Live-online.jpg",
+      "instructor": "Craig Meyer",
+      "time": "6:00 AM",
+      "description": "<p><strong>Mastering Proactive Policing for Patrol</strong><br>\nMonday, December 21, 2026 | 8:00 AM – 6:00 PM CST</p>\n<p>6:00 AM – 4:00 PM PST<br>7:00 AM – 5:00 PM MST<br>8:00 AM – 6:00 PM CST<br>9:00 AM – 7:00 PM EST</p>",
+      "summary": "Mastering Proactive Policing for Patrol Monday, December 21, 2026 | 8:00 AM – 6:00 PM CST 6:00 AM – 4:00 PM PST7:00 AM – 5:00 PM MST8:00 AM – 6:00 PM CST9:00 AM –&hellip;",
+      "countdownAt": ""
+    },
+    {
+      "id": 230340,
+      "slug": "drones-and-the-fourth-amendment-12212026",
+      "path": "/training/drones-and-the-fourth-amendment-12212026",
+      "kind": "free-webinar",
+      "start": "2026-12-21",
+      "end": "2026-12-21",
+      "city": "Drones and the Fourth Amendment",
+      "state": "",
+      "venue": "Monday, December 21, 2026 | 10:00 AM PT / 90 minutes",
+      "address": "",
+      "price": "Free",
+      "availability": "",
+      "url": "http://bluegold.local/training/drones-and-the-fourth-amendment-12212026",
+      "image": "http://bluegold.local/wp-content/uploads/2026/11/Drones-and-the-Fourth-Amendment-AB.jpg",
+      "instructor": "Anthony Bandiero",
+      "time": "10:00 AM",
+      "description": "<p></p>\n<p>A 90-minute program gives attorneys the framework to answer that question. It starts with the two tests for a search and the law of curtilage and open fields, then covers the Supreme Court's aerial surveillance cases, optical aids and low-altitude flights, and the first drone cases, including Long Lake Township v. Maxon and the Dircks litigation.</p>\n<p>&nbsp;</p>",
+      "summary": "A 90-minute program gives attorneys the framework to answer that question. It starts with the two tests for a search and the law of curtilage and open fields, then covers the Supreme Court&#8217;s aerial&hellip;",
+      "countdownAt": "2026-12-21T18:00:00+00:00"
+    }
+  ],
+  "pagination": {
+    "page": 1,
+    "per_page": 24,
+    "total": 162,
+    "total_pages": 7
+  },
+  "filters": {
+    "states": [
+      {
+        "label": "Alabama",
+        "value": "AL"
+      },
+      {
+        "label": "Arizona",
+        "value": "AZ"
+      },
+      {
+        "label": "Arkansas",
+        "value": "AR"
+      },
+      {
+        "label": "California",
+        "value": "CA"
+      },
+      {
+        "label": "Colorado",
+        "value": "CO"
+      },
+      {
+        "label": "Connecticut",
+        "value": "CT"
+      },
+      {
+        "label": "Delaware",
+        "value": "DE"
+      },
+      {
+        "label": "Florida",
+        "value": "FL"
+      },
+      {
+        "label": "Georgia",
+        "value": "GA"
+      },
+      {
+        "label": "Idaho",
+        "value": "ID"
+      },
+      {
+        "label": "Illinois",
+        "value": "IL"
+      },
+      {
+        "label": "Indiana",
+        "value": "IN"
+      },
+      {
+        "label": "Iowa",
+        "value": "IA"
+      },
+      {
+        "label": "Kansas",
+        "value": "KS"
+      },
+      {
+        "label": "Kentucky",
+        "value": "KY"
+      },
+      {
+        "label": "Louisiana",
+        "value": "LA"
+      },
+      {
+        "label": "Maine",
+        "value": "ME"
+      },
+      {
+        "label": "Michigan",
+        "value": "MI"
+      },
+      {
+        "label": "Minnesota",
+        "value": "MN"
+      },
+      {
+        "label": "Mississippi",
+        "value": "MS"
+      },
+      {
+        "label": "Missouri",
+        "value": "MO"
+      },
+      {
+        "label": "Nebraska",
+        "value": "NE"
+      },
+      {
+        "label": "Nevada",
+        "value": "NV"
+      },
+      {
+        "label": "New Hampshire",
+        "value": "NH"
+      },
+      {
+        "label": "New Jersey",
+        "value": "NJ"
+      },
+      {
+        "label": "New Mexico",
+        "value": "NM"
+      },
+      {
+        "label": "North Carolina",
+        "value": "NC"
+      },
+      {
+        "label": "North Dakota",
+        "value": "ND"
+      },
+      {
+        "label": "Ohio",
+        "value": "OH"
+      },
+      {
+        "label": "Oklahoma",
+        "value": "OK"
+      },
+      {
+        "label": "Pennsylvania",
+        "value": "PA"
+      },
+      {
+        "label": "South Carolina",
+        "value": "SC"
+      },
+      {
+        "label": "South Dakota",
+        "value": "SD"
+      },
+      {
+        "label": "Tennessee",
+        "value": "TN"
+      },
+      {
+        "label": "Texas",
+        "value": "TX"
+      },
+      {
+        "label": "Utah",
+        "value": "UT"
+      },
+      {
+        "label": "Virginia",
+        "value": "VA"
+      },
+      {
+        "label": "Wisconsin",
+        "value": "WI"
+      },
+      {
+        "label": "Wyoming",
+        "value": "WY"
+      }
+    ],
+    "courses": [
+      {
+        "label": "Advanced Criminal Investigations",
+        "value": "advanced-criminal-investigations"
+      },
+      {
+        "label": "Advanced Interdiction Case Law: Drugs on Wheels",
+        "value": "advanced-interdiction-case-law-drugs-on-wheels"
+      },
+      {
+        "label": "Advanced Search & Seizure",
+        "value": "advanced-search-seizure"
+      },
+      {
+        "label": "Advanced Traffic Stops",
+        "value": "advanced-traffic-stops"
+      },
+      {
+        "label": "Basic Search and Seizure for Police Academies",
+        "value": "basic-search-and-seizure-for-police-academies"
+      },
+      {
+        "label": "Bulletproof Courtroom Testimony",
+        "value": "bulletproof-courtroom-testimony"
+      },
+      {
+        "label": "Bulletproof Report Writing",
+        "value": "bulletproof-report-writing"
+      },
+      {
+        "label": "Case Law for Command Staff and Supervisors",
+        "value": "case-law-for-command-staff-and-supervisors"
+      },
+      {
+        "label": "Certified Search & Seizure Instructor",
+        "value": "certified-search-seizure-instructor"
+      },
+      {
+        "label": "Crime Scene Investigation Case Law",
+        "value": "crime-scene-investigation-case-law"
+      },
+      {
+        "label": "Customized Search & Seizure",
+        "value": "customized-search-seizure"
+      },
+      {
+        "label": "Duty to Intervene",
+        "value": "duty-to-intervene"
+      },
+      {
+        "label": "Emerging Legal Trends",
+        "value": "emerging-legal-trends"
+      },
+      {
+        "label": "Interview & Interrogation Case Law",
+        "value": "interview-interrogation-case-law"
+      },
+      {
+        "label": "Law Enforcement Liability",
+        "value": "law-enforcement-liability"
+      },
+      {
+        "label": "Mastering Proactive Policing For Patrol",
+        "value": "mastering-proactive-policing-for-patrol"
+      },
+      {
+        "label": "Mastering Search & Seizure",
+        "value": "mastering-search-seizure"
+      },
+      {
+        "label": "PLAC",
+        "value": "plac"
+      },
+      {
+        "label": "Real World De-Escalation",
+        "value": "real-world-de-escalation"
+      },
+      {
+        "label": "Response to Resistance: The Legal Realities of Use of Force in Modern Policing",
+        "value": "response-to-resistance-the-legal-realities-of-use-of-force-in-modern-policing"
+      },
+      {
+        "label": "Search & Seizure Workshop",
+        "value": "search-seizure-workshop"
+      },
+      {
+        "label": "Search & Seizure for Patrol",
+        "value": "search-seizure-for-patrol"
+      },
+      {
+        "label": "Search Warrant Case Law",
+        "value": "search-warrant-case-law"
+      }
+    ],
+    "event_types": ["in-person", "live-online", "free-webinar"]
+  }
+}

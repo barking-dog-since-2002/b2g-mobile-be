@@ -1,7 +1,14 @@
 import { Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
+import { LocksModule } from '@nestjs/locks';
 import { createObserveModule } from '@nestjs/observe';
+import { ResilienceModule } from '@nestjs/resilience';
+import { ScheduleModule } from '@nestjs/schedule';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
+import { envSchema } from './config/env.js';
+import { DatabaseModule } from './database/database.module.js';
+import { SyncModule } from './sync/sync.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -15,6 +22,12 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       appSecret: process.env.OBSERVE_APP_SECRET ?? 'YOUR_APP_SECRET',
       serviceId: 'b2g-mobile-be',
     }),
+    ConfigModule.forRoot({ isGlobal: true, validationSchema: envSchema }),
+    ScheduleModule.forRoot(),
+    LocksModule.forRoot(),
+    ResilienceModule.forRoot(),
+    DatabaseModule,
+    SyncModule,
   ],
   controllers: [AppController],
   providers: [AppService],
