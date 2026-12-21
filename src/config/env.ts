@@ -28,6 +28,15 @@ export const envSchema = z.object({
   /** Run one sync right after startup. */
   SYNC_ON_BOOT: z.stringbool().default(true),
 
+  /** Redis TTL of a cached API response. Invalidation, not TTL, keeps data fresh. */
+  CACHE_TTL_SECONDS: z.coerce.number().int().positive().default(900),
+  /** In-process cache TTL per instance (absorbs request bursts before Redis). */
+  CACHE_LOCAL_TTL_MS: z.coerce.number().int().positive().default(60_000),
+  CACHE_LOCAL_MAX_ENTRIES: z.coerce.number().int().positive().default(1_000),
+
+  /** Serve Swagger UI at /docs. Default: on, except in production. */
+  DOCS_ENABLED: z.stringbool().optional(),
+
   OBSERVE_APP_KEY: z.string().optional(),
   OBSERVE_APP_SECRET: z.string().optional(),
 });

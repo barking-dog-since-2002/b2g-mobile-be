@@ -1,5 +1,5 @@
 import { calendarFixture, eventFixture } from '../test-support/fixtures.js';
-import { zonedToInstant } from './pacific-time.js';
+import { zonedToInstant } from '../common/pacific-time.js';
 import {
   buildNormalizeContext,
   contentHash,
@@ -30,7 +30,12 @@ describe('normalizeTraining', () => {
       state: 'Virginia',
       stateCode: 'VA',
       displayPrice: '$249.00',
-      courseNames: ['Mastering Proactive Policing For Patrol'],
+      courses: [
+        {
+          name: 'Mastering Proactive Policing For Patrol',
+          slug: 'mastering-proactive-policing-for-patrol',
+        },
+      ],
       courseSlugs: ['mastering-proactive-policing-for-patrol'],
       webinar: null,
     });
@@ -81,7 +86,9 @@ describe('normalizeTraining', () => {
     expect(t.endsAt).toEqual(new Date(wp.endAt));
     expect(t.city).toBeNull();
     expect(t.venue).toBeNull();
-    expect(t.courseNames).toEqual(wp.webinarCourses);
+    expect(t.courses).toEqual(
+      wp.webinarCourses.map((name) => ({ name, slug: null })),
+    );
     expect(t.webinar).toMatchObject({
       courses: wp.webinarCourses,
       isRaffle: false,
@@ -109,7 +116,11 @@ describe('normalizeTraining', () => {
     );
 
     expect(t.courseSlugs).toEqual(['mastering-proactive-policing-for-patrol']);
-    expect(unmatchedCourses(t, context)).toEqual(['Not A Course']);
+    expect(t.courses?.[0]).toEqual({
+      name: 'Mastering Proactive Policing For Patrol',
+      slug: 'mastering-proactive-policing-for-patrol',
+    });
+    expect(unmatchedCourses(t)).toEqual(['Not A Course']);
   });
 
   it('marks sold-out tickets', () => {

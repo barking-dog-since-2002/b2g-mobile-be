@@ -24,8 +24,8 @@
 | `city`, `state`, `state_code`, `venue`, `address`, `address2`, `postal_code` | text null | in-person only |
 | `display_price` | text null | |
 | `tickets` | jsonb | `[{ wpId, name, price, priceCents, soldOut }]` (`price` = display text) |
-| `course_slugs` | text[] | matched via `filters.courses` |
-| `course_names` | text[] | |
+| `course_slugs` | text[] | matched slugs of `courses`, for the indexed course filter |
+| `courses` | jsonb | `[{ name, slug }]`: every course in WP order; `name` is the calendar's canonical name when matched; `slug` null when unmatched |
 | `summary` | text null | |
 | `description_html` | text null | |
 | `image_url`, `image_alt`, `announcement_url` | text null | |
@@ -54,12 +54,21 @@ the TS interfaces in `schema.ts` (`TrainingTicket`, `TrainingInstructor`, `Train
 All tables have RLS enabled with no policies (this blocks Supabase's Data API).
 
 Migrations via drizzle-kit (`drizzle/`); never edit an applied migration. Applied to Supabase:
-`20261220184612_init`, `20261220185611_distributed_locks`.
+`20261220184612_init`, `20261220185611_distributed_locks`, `20261220191722_training_courses`.
 
 ## Mobile API `/v1`
 
-Only active trainings (`archived_at IS NULL`) are returned, ordered by `starts_at`. Times are given
-as Pacific display strings plus ISO instants with the Pacific offset.
+Implemented in `src/trainings/` and covered by `test/trainings.e2e-spec.ts`. Lists only show active trainings
+(`archived_at IS NULL`) that haven't ended (`end_date >= today`, Pacific), ordered by `starts_at`. Times are
+given as Pacific display strings plus ISO instants with the Pacific offset. Every read goes through the
+response cache (docs/architecture.md → Caching).
+
+The response types are Zod schemas in `src/trainings/trainings.schemas.ts`; the OpenAPI document (Swagger UI at
+`/docs`, JSON at `/docs-json`) is generated from them, so a change to a schema changes the types and the docs together.
+
+Query validation: `kind` ∈ in-person | live-online | free-webinar; `state` = two-letter code (any case);
+`course` = course slug; `from`/`to` = `YYYY-MM-DD` on the start date, `from <= to`; `page` 1–1000 (default 1);
+`perPage` 1–50 (default 20). Invalid → `400 { statusCode, message: string[], error }`.
 
 `GET /v1/trainings?kind=&state=&course=&from=&to=&page=&perPage=` (perPage ≤ 50)
 ```json
@@ -67,7 +76,7 @@ as Pacific display strings plus ISO instants with the Pacific offset.
   "items": [{
     "slug": "roanoke-virginia-01112027", "kind": "in-person", "title": "Roanoke, Virginia",
     "status": "open", "statusText": null,
-    "startDate": "2027-01-11", "endDate": "2027-01-11", "timeText": "8:00 AM – 5:00 PM PT",
+    "startDate": "2027-01-11", "endDate": "2027-01-11", "timeText": "8:00 AM – 6:00 PM PT",
     "startsAt": "2027-01-11T08:00:00-08:00",
     "location": { "city": "Roanoke", "state": "Virginia", "stateCode": "VA" },
     "displayPrice": "$249.00", "imageUrl": "…", "instructorName": "…", "courseNames": ["…"]
@@ -79,21 +88,22 @@ as Pacific display strings plus ISO instants with the Pacific offset.
 `GET /v1/trainings/filters` → `{ kinds[], states[{label,value}], courses[{label,value}] }`, built
 from active trainings in our DB.
 
-`GET /v1/trainings/groups?limit=3` → `{ inPerson[], liveOnline[], freeWebinar[] }` (list items, from our DB).
+`GET /v1/trainings/groups?limit=3` (1–12) → `{ inPerson[], liveOnline[], freeWebinar[] }`: the first list items of each kind.
 
-`GET /v1/trainings/:slug` → 404 if unknown or archived. Also matches `previous_slugs`; the response
+`GET /v1/trainings/:slug` → `404 { statusCode: 404, message: "Training not found", error: "Not Found" }` if unknown,
+malformed or archived. Also matches `previous_slugs`; the response
 always carries the current `slug`.
 ```json
 {
   "slug": "…", "kind": "in-person", "title": "…", "status": "sold-out", "statusText": "Sold out",
   "startDate": "…", "endDate": "…", "timeText": "…", "startsAt": "…", "endsAt": "…", "multiDay": false,
-  "location": { "city": "…", "state": "…", "stateCode": "…", "venue": "…", "address": "…" },
+  "location": { "city": "…", "state": "…", "stateCode": "…", "venue": "…", "address": "…", "address2": null, "postalCode": null },
   "registration": { "open": false, "url": "https://portal.bluetogold.com/product/…/" },
   "displayPrice": "$249.00", "tickets": [{ "name": "…", "price": "$249.00", "soldOut": true }],
-  "summary": "…", "descriptionHtml": "…", "imageUrl": "…", "announcementUrl": "…",
-  "instructor": { "name": "…", "role": "…", "imageUrl": "…" },
+  "summary": "…", "descriptionHtml": "…", "imageUrl": "…", "imageAlt": null, "announcementUrl": "…",
+  "instructor": { "name": "…", "role": "…", "excerpt": "…", "imageUrl": "…" },
   "courses": [{ "slug": "…", "name": "…" }],
-  "webinar": null,
+  "webinar": null,  // free webinars: { descriptionHtml, videoEmbedUrl, certificateImageUrl, isRaffle }
   "shareUrl": "https://bluetogold.com/training/…"
 }
 ```

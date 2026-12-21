@@ -63,6 +63,14 @@ export interface TrainingInstructor {
   path: string | null;
 }
 
+/** A course a training teaches. */
+export interface TrainingCourse {
+  /** The calendar's canonical course name when matched, else WordPress's name. */
+  name: string;
+  /** Course slug from the calendar filters; null when the name has no match. */
+  slug: string | null;
+}
+
 /** Free-webinar-only details; `null` for other kinds. */
 export interface TrainingWebinar {
   descriptionHtml: string | null;
@@ -139,14 +147,16 @@ export const trainings = pgTable.withRLS(
       .notNull()
       .default(sql`'[]'::jsonb`),
 
+    /** Matched slugs of `courses`, for the indexed course filter. */
     courseSlugs: text('course_slugs')
       .array()
       .notNull()
       .default(sql`'{}'::text[]`),
-    courseNames: text('course_names')
-      .array()
+    /** Every course, matched or not, in WordPress's order. */
+    courses: jsonb('courses')
+      .$type<TrainingCourse[]>()
       .notNull()
-      .default(sql`'{}'::text[]`),
+      .default(sql`'[]'::jsonb`),
 
     summary: text('summary'),
     descriptionHtml: text('description_html'),

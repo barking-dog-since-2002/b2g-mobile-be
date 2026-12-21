@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Locks } from '@nestjs/locks';
+import { ResponseCache } from '../cache/response-cache.service.js';
 import type { Env } from '../config/env.js';
 import type { SyncRunError } from '../database/schema.js';
 import { WordPressClient } from '../wordpress/wordpress.client.js';
@@ -9,7 +10,7 @@ import type {
   WpCalendarResponse,
 } from '../wordpress/wordpress.schemas.js';
 import { mapPool } from './map-pool.js';
-import { PACIFIC, today } from './pacific-time.js';
+import { PACIFIC, today } from '../common/pacific-time.js';
 import { type StoredTraining, SyncRepository } from './sync.repository.js';
 import {
   buildNormalizeContext,
@@ -56,6 +57,7 @@ export class SyncService {
     private readonly wordpress: WordPressClient,
     private readonly repository: SyncRepository,
     private readonly locks: Locks,
+    private readonly cache: ResponseCache,
     config: ConfigService<Env, true>,
   ) {
     this.concurrency = config.get('SYNC_CONCURRENCY', { infer: true });
@@ -80,6 +82,10 @@ export class SyncService {
         changedSlugs: result.changedSlugs.length,
         errors: result.errors.length,
       });
+      if (result.changedSlugs.length > 0) {
+        // Every cached API response may now be stale: retire them all.
+        await this.cache.invalidate();
+      }
       return result;
     } finally {
       await lock.release();
@@ -254,7 +260,7 @@ export class SyncService {
       throw new Error('Listed in the calendar, but its detail answered 404');
     }
     const training = normalizeTraining(detail, context);
-    unmatchedCourses(training, context).forEach((name) => unmatched.add(name));
+    unmatchedCourses(training).forEach((name) => unmatched.add(name));
     const hash = contentHash(training);
     const existing = stored.get(training.wpId);
 

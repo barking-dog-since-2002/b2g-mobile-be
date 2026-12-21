@@ -68,7 +68,8 @@ Validate each raw payload with a Zod schema in `src/wordpress/` first.
 **Courses**
 - The detail `courses` holds names whose capitalization differs from the course pages. Map each name
   to a slug through calendar `filters.courses`, matching case-insensitively with whitespace trimmed.
-  Store `courseSlugs` (matched) and `courseNames` (as displayed). Log unmatched names; don't drop them.
+  Store `courses` as `[{ name, slug }]` (canonical calendar name and slug when matched, else WP's name and
+  `null`) plus `courseSlugs` (matched only, for filtering). Log unmatched names; don't drop them.
 
 **Content**
 - `summary`: plain text (entities already decoded by WP).

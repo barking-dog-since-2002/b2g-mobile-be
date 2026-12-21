@@ -1,28 +1,46 @@
-# Local development dependencies.
-#   Redis:                    docker compose up -d
-#   + offline Postgres:       docker compose --profile local-db up -d
-# The default database is Supabase (see .env.example).
+# Everything in containers:      docker compose up --build
+#   with an offline Postgres:    docker compose -f docker-compose.yml -f docker-compose.local-db.yml up --build
+# Only Redis (app run with `npm run start:dev`):   docker compose up -d redis
+#
+# Database: Supabase by default (DATABASE_URL / MIGRATION_DATABASE_URL in .env).
 services:
   redis:
     image: redis:7-alpine
     ports:
       - '6379:6379'
-
-  postgres:
-    image: postgres:17-alpine
-    profiles: ['local-db']
-    environment:
-      POSTGRES_USER: b2g
-      POSTGRES_PASSWORD: b2g
-      POSTGRES_DB: b2g_mobile
-    ports:
-      - '5432:5432'
-    volumes:
-      - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U b2g -d b2g_mobile']
+      test: ['CMD', 'redis-cli', 'ping']
       interval: 5s
       retries: 10
 
-volumes:
-  pgdata:
+  # Applies pending migrations, then exits; the app waits for it.
+  migrate:
+    build:
+      context: .
+      target: migrate
+    env_file: .env
+    restart: 'no'
+
+  # The /v1 API and the scheduled sync worker.
+  app:
+    build:
+      context: .
+      target: runtime
+    env_file: .env
+    environment:
+      REDIS_URL: redis://redis:6379
+      PORT: '8000'
+      # The image runs with NODE_ENV=production, where Swagger is off by default.
+      DOCS_ENABLED: 'true'
+    ports:
+      - '${APP_PORT:-8000}:8000'
+    extra_hosts:
+      # The local WordPress copy (WP_BASE_URL=http://bluegold.local/wp-json)
+      # runs on this computer: resolve its name to the host, not the container.
+      - 'bluegold.local:host-gateway'
+    depends_on:
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped

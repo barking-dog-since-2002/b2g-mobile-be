@@ -1,0 +1,37 @@
+# Adds an offline Postgres and points the app and migrations at it instead of Supabase:
+#   docker compose -f docker-compose.yml -f docker-compose.local-db.yml up --build
+# For `npm run start:dev` against it: start `postgres` and `redis` with the same two -f
+# flags, and set DATABASE_URL=postgres://b2g:b2g@localhost:5432/b2g_mobile in .env.
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: b2g
+      POSTGRES_PASSWORD: b2g
+      POSTGRES_DB: b2g_mobile
+    ports:
+      - '5432:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U b2g -d b2g_mobile']
+      interval: 5s
+      retries: 10
+
+  migrate:
+    environment:
+      DATABASE_URL: postgres://b2g:b2g@postgres:5432/b2g_mobile
+      MIGRATION_DATABASE_URL: postgres://b2g:b2g@postgres:5432/b2g_mobile
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  app:
+    environment:
+      DATABASE_URL: postgres://b2g:b2g@postgres:5432/b2g_mobile
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  pgdata:

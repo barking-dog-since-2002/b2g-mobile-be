@@ -79,9 +79,9 @@ Requirement: sold-out / closed / price changes visible in the app within ~10 min
      training's id) → `removed`; `status: past` → `past`; still returned → `hidden` (WP hides
      trainings tagged `hidden` from lists).
    - Archived rows that reappear in the calendar → un-archive (`archived_at = null`).
-6. If anything changed, bump the cache generation (see Caching) and delete `trainings:detail:{slug}`
-   for each changed training. **Not wired yet:** `SyncService.run()` returns `changedSlugs` (current
-   and former slugs) for the cache layer to use when the API is built.
+6. If anything changed (`changedSlugs` not empty), `ResponseCache.invalidate()` retires every cached
+   API response (see Caching). Data changes at most every 10 minutes and there are ~160 trainings, so
+   dropping everything is simpler than tracking which keys a change affects.
 7. Finish the `sync_runs` row: `complete`, counts (`listed`, `fetched`, `updated`, `unchanged`,
    `archived`, `restored`, `failed`), errors, duration. Release the lock.
 
@@ -95,13 +95,29 @@ from WP's own cache. Keep concurrency low; this is the main cost the BFF imposes
 
 ## Caching
 
-- Detail: `trainings:detail:{slug}:v1`.
-- Lists, filters and groups depend on query parameters, so they are keyed by a **generation counter**:
-  `trainings:list:g{gen}:{queryHash}:v1`. The sync job increments `trainings:gen` when anything
-  changed, so every old list key is orphaned at once and expires through its TTL. No key scanning.
-- TTL: 15 min as a safety net; freshness comes from invalidation.
-- Bump the `v` suffix when a response shape changes.
-- On Redis outage: log and fall through to Postgres. Redis is never required for correctness.
+`src/cache/response-cache.service.ts`, used by every API read (`TrainingsService`). It caches the
+final response objects, so a hit also skips mapping:
+
+```
+request → in-process LRU (per instance, 60 s) → Redis (shared, 15 min) → Postgres
+```
+
+- **Keys:** `b2g:v1:g{version}:{key}`, where `{key}` is e.g. `trainings:list:{pacificToday}:{sorted query}`,
+  `trainings:filters:{pacificToday}`, `trainings:groups:{pacificToday}:{limit}` or
+  `trainings:detail:{slug}`. Lists include today's date because trainings drop out after their end date.
+  Parameter order doesn't matter (the query is validated, then serialized in sorted order).
+- **Invalidation by version:** `invalidate()` runs `INCR b2g:data-version`. Every key embeds the version,
+  so all old keys are retired at once with no key scanning, and they expire by TTL. Each instance re-reads
+  the version at most every 5 s, so other instances see a change within 5 s.
+- **Request bursts:** a local hit never reaches Redis or Postgres. Concurrent misses for one key share a
+  single load (single flight). "Not found" (`null`) is cached too, so spamming a bad slug stays off the
+  database. A malformed slug is answered 404 before any lookup.
+- **Redis down:** ioredis is set to fail fast (no offline queue, 1 s command timeout). The cache falls back to
+  the local cache and Postgres and logs at most once a minute. A missed invalidation is retried when Redis
+  answers again. Redis is never required for correctness.
+- **HTTP:** responses carry `Cache-Control: public, max-age=60` (filters: 300), so the app and any CDN can
+  reuse them as well.
+- Bump the `v1` in the key prefix when a cached response shape changes.
 
 ## Failure behaviour
 

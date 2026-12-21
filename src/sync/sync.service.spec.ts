@@ -14,6 +14,7 @@ import type {
   WpCalendarResponse,
   WpEventDetail,
 } from '../wordpress/wordpress.schemas.js';
+import type { ResponseCache } from '../cache/response-cache.service.js';
 import { SyncRepository } from './sync.repository.js';
 import { SyncService } from './sync.service.js';
 
@@ -106,6 +107,14 @@ const freeLocks = {
   }),
 } as unknown as Locks;
 
+/** Records invalidations; the cache itself is covered by its own tests. */
+const invalidations: number[] = [];
+const cache = {
+  invalidate: async () => {
+    invalidations.push(Date.now());
+  },
+} as unknown as ResponseCache;
+
 const all = () => [
   eventFixture('in-person-open'),
   eventFixture('in-person-closed'),
@@ -141,6 +150,7 @@ describe('SyncService (PGlite + fake WordPress)', () => {
       wp as unknown as WordPressClient,
       new SyncRepository(db),
       freeLocks,
+      cache,
       config,
     );
   });
@@ -333,11 +343,23 @@ describe('SyncService (PGlite + fake WordPress)', () => {
     expect(result.errors[0].target).toBe(`${webinar.id}/${webinar.slug}`);
   });
 
+  it('invalidates the response cache only when something changed', async () => {
+    wp.publish(all());
+    invalidations.length = 0;
+
+    await run(); // inserts
+    expect(invalidations).toHaveLength(1);
+
+    await run(); // nothing changed
+    expect(invalidations).toHaveLength(1);
+  });
+
   it('does nothing when another run holds the lock', async () => {
     const busy = new SyncService(
       wp as unknown as WordPressClient,
       new SyncRepository(db),
       { acquire: async () => null } as unknown as Locks,
+      cache,
       config,
     );
 

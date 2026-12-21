@@ -1,0 +1,69 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "128c2502-e61a-4f94-b825-b31da2925686",
+  "prevIds": [
+    "5b0c0ebd-5ef5-472e-b062-36e7258fd8a0"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "trainings",
+        "courses"
+      ],
+      "writes": [
+        "s|col|public.trainings.courses",
+        "n|col|public.trainings.courses",
+        "e|col|public.trainings.courses"
+      ],
+      "reads": [
+        "n|tbl|public.trainings",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "trainings",
+        "course_names"
+      ],
+      "writes": [
+        "s|col|public.trainings.course_names",
+        "n|col|public.trainings.course_names",
+        "e|col|public.trainings.course_names"
+      ],
+      "reads": [
+        "n|tbl|public.trainings",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "trainings",
+        "name": "courses",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'[]'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"trainings\",\"course_names\"]"
+    }
+  ]
+}

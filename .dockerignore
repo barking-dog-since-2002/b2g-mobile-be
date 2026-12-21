@@ -1,0 +1,16 @@
+# Secrets come from env_file at run time, never baked into the image.
+.env
+.env.*
+!.env.example
+
+node_modules
+dist
+coverage
+*.tsbuildinfo
+*.log
+.git
+.claude
+docs
+test
+docker-compose*.yml
+Dockerfile

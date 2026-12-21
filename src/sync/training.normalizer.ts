@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import type {
   NewTraining,
+  TrainingCourse,
   TrainingInstructor,
   TrainingTicket,
   TrainingWebinar,
@@ -14,7 +15,7 @@ import {
   PACIFIC,
   startOfDay,
   zonedToInstant,
-} from './pacific-time.js';
+} from '../common/pacific-time.js';
 
 /**
  * What the normalizer produces: every content column of `trainings`.
@@ -38,18 +39,21 @@ export type NormalizedTraining = Omit<
 export interface NormalizeContext {
   /** lower-cased full state name → two-letter code */
   stateCodes: Map<string, string>;
-  /** lower-cased course name → course slug */
-  courseSlugs: Map<string, string>;
+  /** lower-cased course name → the calendar's course (slug and canonical name) */
+  courses: Map<string, { slug: string; name: string }>;
 }
 
 export function buildNormalizeContext(
   filters: WpCalendarResponse['filters'],
 ): NormalizeContext {
-  const byLabel = (list: { label: string; value: string }[]) =>
-    new Map(list.map(({ label, value }) => [key(label), value]));
   return {
-    stateCodes: byLabel(filters.states),
-    courseSlugs: byLabel(filters.courses),
+    stateCodes: new Map(filters.states.map((s) => [key(s.label), s.value])),
+    courses: new Map(
+      filters.courses.map((c) => [
+        key(c.label),
+        { slug: c.value, name: c.label.trim() },
+      ]),
+    ),
   };
 }
 
@@ -77,9 +81,13 @@ export function normalizeTraining(
   const inPerson = wp.kind === 'in-person';
   const isWebinar = wp.kind === 'free-webinar';
   const state = inPerson ? orNull(wp.state) : null;
-  const courseNames = (wp.courses.length > 0 ? wp.courses : wp.webinarCourses)
+  const courses = (wp.courses.length > 0 ? wp.courses : wp.webinarCourses)
     .map((name) => name.trim())
-    .filter(Boolean);
+    .filter(Boolean)
+    .map(
+      (name): TrainingCourse =>
+        context.courses.get(key(name)) ?? { name, slug: null },
+    );
 
   return {
     wpId: wp.id,
@@ -120,12 +128,12 @@ export function normalizeTraining(
       soldOut: t.availability.toLowerCase() === 'sold out',
     })),
 
-    courseNames,
+    courses,
     courseSlugs: [
       ...new Set(
-        courseNames
-          .map((name) => context.courseSlugs.get(key(name)))
-          .filter((slug): slug is string => Boolean(slug)),
+        courses
+          .map((c) => c.slug)
+          .filter((slug): slug is string => slug !== null),
       ),
     ],
 
@@ -149,14 +157,11 @@ export function normalizeTraining(
   };
 }
 
-/** Course names in the calendar filters don't match the detail's capitalization. */
-export function unmatchedCourses(
-  training: NormalizedTraining,
-  context: NormalizeContext,
-): string[] {
-  return (training.courseNames ?? []).filter(
-    (name) => !context.courseSlugs.has(key(name)),
-  );
+/** Course names with no calendar match (logged by the sync). */
+export function unmatchedCourses(training: NormalizedTraining): string[] {
+  return (training.courses ?? [])
+    .filter((c) => c.slug === null)
+    .map((c) => c.name);
 }
 
 /**

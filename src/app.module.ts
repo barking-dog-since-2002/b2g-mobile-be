@@ -4,11 +4,10 @@ import { LocksModule } from '@nestjs/locks';
 import { createObserveModule } from '@nestjs/observe';
 import { ResilienceModule } from '@nestjs/resilience';
 import { ScheduleModule } from '@nestjs/schedule';
-import { AppController } from './app.controller.js';
-import { AppService } from './app.service.js';
 import { envSchema } from './config/env.js';
 import { DatabaseModule } from './database/database.module.js';
 import { SyncModule } from './sync/sync.module.js';
+import { TrainingsModule } from './trainings/trainings.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -28,8 +27,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     ResilienceModule.forRoot(),
     DatabaseModule,
     SyncModule,
+    TrainingsModule,
   ],
-  controllers: [AppController],
-  providers: [AppService],
 })
 export class AppModule {}

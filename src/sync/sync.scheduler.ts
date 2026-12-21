@@ -7,7 +7,7 @@ import { ConfigService } from '@nestjs/config';
 import { SchedulerRegistry } from '@nestjs/schedule';
 import { CronJob } from 'cron';
 import type { Env } from '../config/env.js';
-import { PACIFIC } from './pacific-time.js';
+import { PACIFIC } from '../common/pacific-time.js';
 import { SyncService, type SyncTrigger } from './sync.service.js';
 
 export const SYNC_JOB_NAME = 'trainings-sync';

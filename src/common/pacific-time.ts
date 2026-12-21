@@ -38,3 +38,26 @@ export function today(timeZone: string, now: Date = new Date()): string {
     .toPlainDate()
     .toString();
 }
+
+/** An instant as ISO 8601 with the zone's offset, e.g. `2027-01-11T08:00:00-08:00`. */
+export function toZonedIso(instant: Date, timeZone: string): string {
+  return Temporal.Instant.fromEpochMilliseconds(instant.getTime())
+    .toZonedDateTimeISO(timeZone)
+    .toString({ timeZoneName: 'never', smallestUnit: 'second' });
+}
+
+/** The wall-clock time (`HH:MM:SS`) of an instant in `timeZone`. */
+export function wallClock(instant: Date, timeZone: string): string {
+  return Temporal.Instant.fromEpochMilliseconds(instant.getTime())
+    .toZonedDateTimeISO(timeZone)
+    .toPlainTime()
+    .toString({ smallestUnit: 'second' });
+}
+
+/** `HH:MM[:SS]` → `8:00 AM`. */
+export function formatClock(time: string): string {
+  const [hours, minutes] = time.split(':').map(Number);
+  const suffix = hours < 12 ? 'AM' : 'PM';
+  const hour12 = hours % 12 === 0 ? 12 : hours % 12;
+  return `${hour12}:${String(minutes).padStart(2, '0')} ${suffix}`;
+}
