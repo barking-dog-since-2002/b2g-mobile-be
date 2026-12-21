@@ -74,7 +74,7 @@ links), `SYNC_CRON` (default `*/10 * * * *`), `SYNC_CONCURRENCY` (default 4), `S
 
 `npm run start:dev` · `npm test` · `npm run test:e2e` · `npm run lint` · `npm run build` ·
 `npm run sync:once` (one real sync, then exit) · `npm run db:generate` · `npm run db:migrate` · `npm run db:check` · `npm run db:studio` ·
-`docker compose up --build` (Redis + migrations + app in containers; `Dockerfile` targets `migrate` and `runtime`) · `docker compose up -d redis` (Redis only, for `start:dev`) · add `-f docker-compose.yml -f docker-compose.local-db.yml` for an offline Postgres
+`docker compose up --build` (Redis + migrations + app in containers; `Dockerfile` targets `migrate` and `runtime`) · `docker compose up -d redis` (Redis only, for `start:dev`) · add `-f docker-compose.yml -f docker-compose.local-db.yml` for an offline Postgres · production: `docker-compose.prod.yml` + `Caddyfile` (HTTPS), steps in [docs/deployment.md](docs/deployment.md)
 
 ## Read these when relevant (not loaded by default)
 

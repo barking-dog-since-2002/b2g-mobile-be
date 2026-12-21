@@ -1,0 +1,69 @@
+# Production: on the server, with .env next to this file (see docs/deployment.md).
+#   docker compose -f docker-compose.prod.yml up -d --build
+# Caddy terminates HTTPS for API_DOMAIN (certificates issued and renewed automatically)
+# and forwards to the app. Only ports 80 and 443 are public; Redis and the app are not.
+name: b2g-mobile-be
+
+x-logging: &logging
+  driver: json-file
+  options: { max-size: '10m', max-file: '5' }
+
+services:
+  redis:
+    image: redis:7-alpine
+    # A cache only: no saving to disk, bounded memory.
+    command: ['redis-server', '--save', '', '--appendonly', 'no', '--maxmemory', '128mb', '--maxmemory-policy', 'allkeys-lru']
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      retries: 10
+    restart: unless-stopped
+    logging: *logging
+
+  # Applies pending migrations, then exits; the app starts only if it succeeds.
+  migrate:
+    build:
+      context: .
+      target: migrate
+    env_file: .env
+    restart: 'no'
+    logging: *logging
+
+  # The /v1 API and the scheduled sync worker.
+  app:
+    build:
+      context: .
+      target: runtime
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      REDIS_URL: redis://redis:6379
+      PORT: '8000'
+    depends_on:
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    logging: *logging
+
+  caddy:
+    image: caddy:2-alpine
+    environment:
+      API_DOMAIN: ${API_DOMAIN:?set API_DOMAIN in .env, e.g. api.bluetogold.com}
+    ports:
+      - '80:80'
+      - '443:443'
+      - '443:443/udp'
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - app
+    restart: unless-stopped
+    logging: *logging
+
+volumes:
+  caddy_data: # HTTPS certificates: keep this volume
+  caddy_config:
