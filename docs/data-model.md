@@ -66,11 +66,13 @@ response cache (docs/architecture.md → Caching).
 The response types are Zod schemas in `src/trainings/trainings.schemas.ts`; the OpenAPI document (Swagger UI at
 `/docs`, JSON at `/docs-json`) is generated from them, so a change to a schema changes the types and the docs together.
 
-Query validation: `kind` ∈ in-person | live-online | free-webinar; `state` = two-letter code (any case);
+Query validation: `q` = search, ≤ 100 chars and ≤ 8 words; every word must appear (substring, any case,
+curly/straight apostrophes alike) in title, city, state, state code, venue, instructor name, course names or
+summary; blank = no search; results keep start order; `%`/`_` are literal. `kind` ∈ in-person | live-online | free-webinar; `state` = two-letter code (any case);
 `course` = course slug; `from`/`to` = `YYYY-MM-DD` on the start date, `from <= to`; `page` 1–1000 (default 1);
 `perPage` 1–50 (default 20). Invalid → `400 { statusCode, message: string[], error }`.
 
-`GET /v1/trainings?kind=&state=&course=&from=&to=&page=&perPage=` (perPage ≤ 50)
+`GET /v1/trainings?q=&kind=&state=&course=&from=&to=&page=&perPage=` (perPage ≤ 50)
 ```json
 {
   "items": [{

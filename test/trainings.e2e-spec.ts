@@ -31,6 +31,7 @@ import { TrainingsRepository } from '../src/trainings/trainings.repository.js';
 // WordPress fixtures through the sync's own normalizer and repository.
 
 process.env.SYNC_ENABLED = 'false';
+process.env.CORS_ORIGINS = 'http://localhost:8081';
 
 const ROANOKE = 'roanoke-virginia-01112027';
 
@@ -120,6 +121,55 @@ describe('Trainings API /v1 (e2e)', () => {
       expect(res.body.items).toHaveLength(total);
     });
 
+    it.each([
+      ['q=roanoke', ['roanoke-virginia-01112027']],
+      ['q=ROANOKE%20%20Virginia', ['roanoke-virginia-01112027']], // case, extra space
+      ['q=virginia%20roanoke', ['roanoke-virginia-01112027']], // any order
+      ['q=sean%20meyer', ['roanoke-virginia-01112027']], // instructor
+      ['q=police%20academy', ['roanoke-virginia-01112027']], // venue
+      ['q=fourth%20amendment', [expect.stringContaining('drones')]], // webinar title
+      ["q=coeur%20d'alene", [expect.stringContaining('coeur')]], // WP's curly apostrophe
+      ['q=coeur%20d%E2%80%99alene', [expect.stringContaining('coeur')]],
+      ['q=meyer&kind=live-online', [expect.stringContaining('live-online')]],
+      ['q=roanoke%20idaho', []], // every word must match
+      ['q=%25', []], // % is a literal, not a wildcard
+      ['q=_', []],
+    ])('searches with %s', async (query, slugs) => {
+      const res = await http().get(`/v1/trainings?${query}`).expect(200);
+
+      expect(res.body.items.map((i: { slug: string }) => i.slug)).toEqual(
+        slugs,
+      );
+      expect(res.body.pagination.total).toBe(slugs.length);
+    });
+
+    it('searches course names, in start order', async () => {
+      const res = await http().get('/v1/trainings?q=proactive').expect(200);
+
+      expect(res.body.pagination.total).toBe(2);
+      expect(
+        res.body.items.map((i: { courseNames: string[] }) => i.courseNames),
+      ).toEqual([
+        ['Mastering Proactive Policing For Patrol'],
+        ['Mastering Proactive Policing For Patrol'],
+      ]);
+    });
+
+    it('treats a blank search as no search', async () => {
+      const res = await http().get('/v1/trainings?q=%20%20').expect(200);
+
+      expect(res.body.pagination.total).toBe(4);
+    });
+
+    it('caches one search however it is typed', async () => {
+      await http().get('/v1/trainings?q=Roanoke').expect(200);
+      const reads = vi.spyOn(repository, 'list');
+      await http().get('/v1/trainings?q=%20roanoke%20').expect(200);
+
+      expect(reads).not.toHaveBeenCalled();
+      reads.mockRestore();
+    });
+
     it('pages', async () => {
       const res = await http()
         .get('/v1/trainings?perPage=3&page=2')
@@ -141,6 +191,8 @@ describe('Trainings API /v1 (e2e)', () => {
       'state=Virginia',
       'from=2027-02-01&to=2027-01-01',
       'from=tomorrow',
+      `q=${'a'.repeat(101)}`,
+      'q=a%20b%20c%20d%20e%20f%20g%20h%20i',
     ])('rejects %s with 400', async (query) => {
       const res = await http().get(`/v1/trainings?${query}`).expect(400);
 
@@ -326,6 +378,47 @@ describe('Trainings API /v1 (e2e)', () => {
     });
   });
 
+  describe('CORS', () => {
+    const origin = 'http://localhost:8081';
+
+    it('answers the browser preflight for an allowed origin', async () => {
+      const res = await http()
+        .options('/v1/trainings')
+        .set('Origin', origin)
+        .set('Access-Control-Request-Method', 'GET')
+        .set('Access-Control-Request-Headers', 'if-none-match')
+        .expect(204);
+
+      expect(res.headers['access-control-allow-origin']).toBe(origin);
+      expect(res.headers['access-control-allow-methods']).toBe('GET,HEAD');
+      expect(res.headers['access-control-allow-headers']).toBe(
+        'Accept,If-None-Match',
+      );
+      expect(res.headers['access-control-max-age']).toBe('600');
+    });
+
+    it('lets an allowed origin read responses and their ETag', async () => {
+      const res = await http()
+        .get('/v1/trainings?perPage=1')
+        .set('Origin', origin)
+        .expect(200);
+
+      expect(res.headers['access-control-allow-origin']).toBe(origin);
+      expect(res.headers['access-control-expose-headers']).toBe('ETag');
+      expect(res.headers.vary).toMatch(/Origin/);
+      expect(res.headers['access-control-allow-credentials']).toBeUndefined();
+    });
+
+    it('gives other origins no CORS headers', async () => {
+      const res = await http()
+        .get('/v1/trainings?perPage=1')
+        .set('Origin', 'https://evil.example')
+        .expect(200);
+
+      expect(res.headers['access-control-allow-origin']).toBeUndefined();
+    });
+  });
+
   describe('OpenAPI document', () => {
     it('documents every route with its parameters and responses', () => {
       const doc = createApiDocument(app);
@@ -341,7 +434,16 @@ describe('Trainings API /v1 (e2e)', () => {
         (list?.parameters ?? []).map((p) => ['name' in p ? p.name : '', p]),
       );
       expect(Object.keys(params).sort()).toEqual(
-        ['course', 'from', 'kind', 'page', 'perPage', 'state', 'to'].sort(),
+        [
+          'course',
+          'from',
+          'kind',
+          'page',
+          'perPage',
+          'q',
+          'state',
+          'to',
+        ].sort(),
       );
       expect(params.kind).toMatchObject({
         in: 'query',

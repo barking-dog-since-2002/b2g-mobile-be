@@ -68,7 +68,7 @@ invalidation and fail-open on Redis errors) · `@nestjs/schedule` for the sync j
 
 See `.env.example`. `DATABASE_URL`, `MIGRATION_DATABASE_URL` (drizzle-kit only), `REDIS_URL`, `CACHE_TTL_SECONDS` (900) / `CACHE_LOCAL_TTL_MS` (60000) / `CACHE_LOCAL_MAX_ENTRIES` (1000), `WP_BASE_URL`, `PUBLIC_SITE_URL` (`https://bluetogold.com`, for share
 links), `SYNC_CRON` (default `*/10 * * * *`), `SYNC_CONCURRENCY` (default 4), `SYNC_REQUEST_DELAY_MS` (default 100), `SYNC_ENABLED` / `SYNC_ON_BOOT` (default true), `WP_TIMEOUT_MS`
-(default 60000 — the local copy is slow), `PORT` (`src/main.ts` defaults to 8000), `DOCS_ENABLED` (Swagger UI at `/docs`; default on except in production), plus `OBSERVE_*` (see AGENTS.md).
+(default 60000 — the local copy is slow), `PORT` (`src/main.ts` defaults to 8000), `DOCS_ENABLED` (Swagger UI at `/docs`; default on except in production), `CORS_ORIGINS` (comma-separated web origins for the app's browser build; empty = no CORS), plus `OBSERVE_*` (see AGENTS.md).
 
 ## Commands
 
@@ -82,5 +82,6 @@ links), `SYNC_CRON` (default `*/10 * * * *`), `SYNC_CONCURRENCY` (default 4), `S
 - [docs/wordpress-source.md](docs/wordpress-source.md) — which WP endpoints we call, normalization rules, quirks. Read before touching `src/wordpress/` or the normalizer.
 - [docs/work/training-api.md](docs/work/training-api.md) — full WP training API field reference (source of truth for raw fields).
 - [docs/data-model.md](docs/data-model.md) — DB tables and the mobile `/v1` response contract. Read before changing schema, migrations, or API responses.
+- [docs/mobile-api-guide.md](docs/mobile-api-guide.md) — how the mobile app consumes `/v1` (for app developers). Update it with any change to the API.
 
 Keep these docs current when a decision in them changes.

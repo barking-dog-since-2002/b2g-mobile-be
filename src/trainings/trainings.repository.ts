@@ -33,6 +33,7 @@ export class TrainingsRepository {
   ): Promise<{ rows: Training[]; total: number }> {
     const where = and(
       this.upcoming(today),
+      query.q ? this.matches(query.q) : undefined,
       query.kind ? eq(trainings.kind, query.kind) : undefined,
       query.state ? eq(trainings.stateCode, query.state) : undefined,
       query.course
@@ -116,7 +117,32 @@ export class TrainingsRepository {
     };
   }
 
+  /**
+   * Every word of `q` (already lowercased by the schema) appears somewhere in
+   * the training's searchable text. A plain substring scan: a few hundred
+   * active rows don't need an index, and results stay in start order.
+   */
+  private matches(q: string) {
+    const text = sql`translate(lower(concat_ws(' ',
+      ${trainings.title}, ${trainings.city}, ${trainings.state},
+      ${trainings.stateCode}, ${trainings.venue},
+      ${trainings.instructor}->>'name',
+      (select string_agg(c->>'name', ' ')
+         from jsonb_array_elements(${trainings.courses}) as c),
+      ${trainings.summary})), ${'\u2018\u2019'}, ${"''"})`;
+    return and(
+      ...q
+        .split(' ')
+        .map((word) => sql`${text} like ${`%${escapeLike(word)}%`}`),
+    );
+  }
+
   private upcoming(today: string) {
     return and(isNull(trainings.archivedAt), gte(trainings.endDate, today));
   }
+}
+
+/** A user's word as a literal LIKE pattern: `%` and `_` match only themselves. */
+function escapeLike(word: string): string {
+  return word.replace(/[\\%_]/g, (char) => `\\${char}`);
 }

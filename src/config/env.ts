@@ -36,6 +36,30 @@ export const envSchema = z.object({
 
   /** Serve Swagger UI at /docs. Default: on, except in production. */
   DOCS_ENABLED: z.stringbool().optional(),
+  /**
+   * Web origins allowed to call the API from a browser (the app's web build),
+   * comma-separated, e.g. `http://localhost:8081,https://app.bluetogold.com`.
+   * Empty: no CORS headers. Native iOS/Android apps don't need it.
+   */
+  CORS_ORIGINS: z
+    .string()
+    .default('')
+    .transform((value) =>
+      value
+        .split(',')
+        .map((origin) => origin.trim().replace(/\/$/, ''))
+        .filter(Boolean),
+    )
+    .pipe(
+      z.array(
+        z
+          .string()
+          .regex(
+            /^https?:\/\/[^/\s]+$/,
+            'must be an origin like https://app.example.com',
+          ),
+      ),
+    ),
 
   OBSERVE_APP_KEY: z.string().optional(),
   OBSERVE_APP_SECRET: z.string().optional(),

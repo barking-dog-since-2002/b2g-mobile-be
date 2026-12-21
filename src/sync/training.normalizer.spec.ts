@@ -2,6 +2,7 @@ import { calendarFixture, eventFixture } from '../test-support/fixtures.js';
 import { zonedToInstant } from '../common/pacific-time.js';
 import {
   buildNormalizeContext,
+  cityName,
   contentHash,
   normalizeTraining,
   unmatchedCourses,
@@ -56,7 +57,8 @@ describe('normalizeTraining', () => {
     const t = normalizeTraining(eventFixture('in-person-closed'), context);
 
     expect(t.title).toBe('Coeur d’Alene, Idaho');
-    expect(t.city).toBe('Coeur d’Alene, Idaho');
+    expect(t.city).toBe('Coeur d’Alene'); // WP: "Coeur d’Alene, Idaho (CLOSED Training)"
+    expect(t.state).toBe('Idaho');
     expect(t.status).toBe('closed');
     expect(t.stateCode).toBe('ID');
     expect(t.multiDay).toBe(true);
@@ -131,6 +133,23 @@ describe('normalizeTraining', () => {
     );
 
     expect(t.tickets?.[0]?.soldOut).toBe(true);
+  });
+});
+
+describe('cityName', () => {
+  it.each([
+    ['Roanoke', 'Virginia', 'Roanoke'],
+    ['Austin, Texas', 'Texas', 'Austin'],
+    ['Austin, Texas (CLOSED Training)', 'Texas', 'Austin'],
+    ['Saint Paul, MINNESOTA', 'Minnesota', 'Saint Paul'],
+    ['Bolivia, North Carolina', 'North Carolina', 'Bolivia'],
+    ['Iowa City', 'Iowa', 'Iowa City'], // the state inside a real city name stays
+    ['Kansas City, Missouri', 'Kansas', 'Kansas City, Missouri'], // another state: kept
+    ['Austin, Texas', null, 'Austin, Texas'],
+    [', Texas', 'Texas', null],
+    ['', 'Texas', null],
+  ])('%j in %j → %j', (wpCity, state, expected) => {
+    expect(cityName(wpCity, state)).toBe(expected);
   });
 });
 

@@ -111,7 +111,7 @@ export function normalizeTraining(
 
     // Only in-person trainings have a place: webinars put their title in
     // `city` and date text in `venue`, live online puts "LIVE via Zoom" in `address`.
-    city: inPerson ? orNull(stripClosed(wp.city)) : null,
+    city: inPerson ? cityName(wp.city, state) : null,
     state,
     stateCode: state ? (context.stateCodes.get(key(state)) ?? null) : null,
     venue: inPerson ? orNull(wp.venue) : null,
@@ -214,6 +214,22 @@ function toDate(value: string): Date | null {
 /** Closed trainings carry "(CLOSED Training)" in the title (and sometimes the city); `status` says it already. */
 function stripClosed(value: string): string {
   return value.replace(/\s*\(closed training\)\s*$/i, '').trim();
+}
+
+/**
+ * The city alone. Once registration closes, WordPress replaces `city` with the
+ * full title ("Coeur d’Alene, Idaho (CLOSED Training)"): drop the marker and a
+ * trailing ", <state>", which `state` already holds. "Iowa City" stays as is.
+ */
+export function cityName(value: string, state: string | null): string | null {
+  let city = stripClosed(value);
+  if (state) {
+    const suffix = `, ${state}`.toLowerCase();
+    if (city.toLowerCase().endsWith(suffix)) {
+      city = city.slice(0, -suffix.length);
+    }
+  }
+  return orNull(city);
 }
 
 function orNull(value: string): string | null {

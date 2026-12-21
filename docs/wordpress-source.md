@@ -88,7 +88,8 @@ Validate each raw payload with a Zod schema in `src/wordpress/` first.
 
 - Optional fields can be `null` although the doc says otherwise (seen: `"instructor": null` on PLAC
   trainings). The Zod schemas turn null/missing optional fields into "" / [] / false.
-- Closed trainings can carry `(CLOSED Training)` in `city` too (e.g. Coeur d’Alene); it is stripped there as well.
+- Once registration closes, WP replaces `city` with the full title (`Coeur d’Alene, Idaho (CLOSED Training)`).
+  `cityName()` drops the marker and a trailing `, <state>` (only that state's name: `Iowa City` stays).
 - Unknown slug → `404 {"message":"Training event not found."}`. Bad parameter → `400 rest_invalid_param`.
 - A page past the end returns the **last page**, not an empty one.
 - WP caches responses for 10 minutes.

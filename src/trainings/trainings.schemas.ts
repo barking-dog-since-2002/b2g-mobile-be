@@ -13,8 +13,31 @@ export type TrainingKind = (typeof trainingKinds)[number];
 /** WordPress slugs: lowercase letters, digits and hyphens. */
 export const slugSchema = z.string().regex(/^[a-z0-9-]{1,200}$/);
 
+/** Most words a search may have; each must match. */
+export const MAX_SEARCH_WORDS = 8;
+
 export const listTrainingsQuery = z
   .object({
+    q: z
+      .string()
+      .trim()
+      .max(100)
+      // Lowercase, single spaces, straight apostrophes: one cache key per search.
+      .transform((s) =>
+        s
+          .replace(/[\u2018\u2019]/g, "'")
+          .replace(/\s+/g, ' ')
+          .toLowerCase(),
+      )
+      .refine((s) => s.split(' ').length <= MAX_SEARCH_WORDS, {
+        message: `at most ${MAX_SEARCH_WORDS} words`,
+      })
+      .transform((s) => s || undefined)
+      .optional()
+      .describe(
+        'Search title, city, state, venue, instructor, courses and summary. ' +
+          'Every word must match (any order, any case).',
+      ),
     kind: z.enum(trainingKinds).optional().describe('Training kind'),
     state: z
       .string()
