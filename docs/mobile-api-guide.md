@@ -75,7 +75,7 @@ GET /v1/trainings?kind=in-person&state=VA&page=1&perPage=20
       "statusText": null,
       "startDate": "2027-01-11",
       "endDate": "2027-01-11",
-      "timeText": "8:00 AM – 6:00 PM PT",
+      "timeText": "8:00 AM – 6:00 PM local time",
       "startsAt": "2027-01-11T08:00:00-08:00",
       "location": { "city": "Roanoke", "state": "Virginia", "stateCode": "VA" },
       "displayPrice": "$249.00",
@@ -150,7 +150,7 @@ A group can be empty. Hide that section when it is.
   "statusText": null,
   "startDate": "2027-01-11",
   "endDate": "2027-01-11",
-  "timeText": "8:00 AM – 6:00 PM PT",
+  "timeText": "8:00 AM – 6:00 PM local time",
   "startsAt": "2027-01-11T08:00:00-08:00",
   "endsAt": "2027-01-11T18:00:00-08:00",
   "multiDay": false,
@@ -264,15 +264,17 @@ Share `shareUrl`, the training's page on bluetogold.com.
 
 ### Dates and times
 
-All times are **Pacific time**, as on the website.
+**In-person** hours are **local to the city** where the class is held. **Live online** classes and **free
+webinars** are in **Pacific time**, as on the website.
 
-- **To display a time,** use `timeText` (e.g. `8:00 AM – 6:00 PM PT`) as-is. It is `null` when the
+- **To display a time,** use `timeText` (e.g. `8:00 AM – 6:00 PM local time` or `10:00 AM PT`) as-is. It is `null` when the
   website gives no time; show only the date then.
 - **To display a date,** use `startDate` and `endDate` (`YYYY-MM-DD`, Pacific). Format them in the app,
   but don't convert them to the phone's time zone, or a training can appear a day early or late.
   `multiDay` is `true` when the dates differ, e.g. "Dec 16 – Dec 23".
-- **For "Add to calendar" or countdowns,** use `startsAt` / `endsAt`. These are exact moments in time
-  (ISO 8601 with the Pacific offset), safe to convert to the phone's time zone.
+- **For "Add to calendar" or countdowns,** use `startsAt` / `endsAt` for online classes only. There they are
+  exact moments (ISO 8601 with the Pacific offset), safe to convert to the phone's time zone. For in-person
+  classes they are **not** exact moments: use them for sorting, and never convert them.
 
 ### Everything else
 

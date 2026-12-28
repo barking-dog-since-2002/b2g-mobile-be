@@ -97,7 +97,7 @@ describe('Trainings API /v1 (e2e)', () => {
         statusText: null,
         startDate: '2027-01-11',
         endDate: '2099-12-31',
-        timeText: '8:00 AM – 6:00 PM PT',
+        timeText: '8:00 AM – 6:00 PM local time',
         startsAt: '2027-01-11T08:00:00-08:00',
         location: { city: 'Roanoke', state: 'Virginia', stateCode: 'VA' },
         displayPrice: '$249.00',

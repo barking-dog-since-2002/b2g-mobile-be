@@ -102,7 +102,7 @@ final response objects, so a hit also skips mapping:
 request → in-process LRU (per instance, 60 s) → Redis (shared, 15 min) → Postgres
 ```
 
-- **Keys:** `b2g:v1:g{version}:{key}`, where `{key}` is e.g. `trainings:list:{pacificToday}:{sorted query}`,
+- **Keys:** `b2g:v2:g{version}:{key}`, where `{key}` is e.g. `trainings:list:{pacificToday}:{sorted query}`,
   `trainings:filters:{pacificToday}`, `trainings:groups:{pacificToday}:{limit}` or
   `trainings:detail:{slug}`. Lists include today's date because trainings drop out after their end date.
   Parameter order doesn't matter (the query is validated, then serialized in sorted order).
@@ -117,7 +117,7 @@ request → in-process LRU (per instance, 60 s) → Redis (shared, 15 min) → P
   answers again. Redis is never required for correctness.
 - **HTTP:** responses carry `Cache-Control: public, max-age=60` (filters: 300), so the app and any CDN can
   reuse them as well.
-- Bump the `v1` in the key prefix when a cached response shape changes.
+- Bump the `v2` in the key prefix when a cached response's shape or wording changes.
 
 ## Failure behaviour
 

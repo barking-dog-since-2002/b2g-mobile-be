@@ -51,6 +51,10 @@ ${lastUpdated ? '' : '<meta name="robots" content="noindex">\n'}<title>Blue to G
 </ul>
 <p>We use this to show you the right trainings and to keep the service working and secure. We don’t use it to identify you.</p>
 
+<h2>What stays on your phone</h2>
+<p>Trainings and cases you save are kept only on your phone. We don’t receive them. Remove a saved item to delete it, or delete the app to delete them all.</p>
+<p>If you tap Add to calendar, the app asks for permission and adds that training to your phone’s calendar. The app doesn’t read your calendar events, and we don’t receive anything from your calendar.</p>
+
 <h2>Videos</h2>
 <p>Video pictures and videos in the app come from YouTube, a Google service. When they load, Google receives your IP address and device details, and may collect information about what you watch. We use YouTube’s privacy-enhanced player. See <a href="https://policies.google.com/privacy">Google’s privacy policy</a>.</p>
 

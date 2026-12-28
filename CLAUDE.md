@@ -20,7 +20,7 @@ disappeared. The mobile API reads Redis first, then Postgres.
 - **Sync key is the WP post `id`, never the slug.** Slugs change (e.g. closing a training renames it).
 - **Never hard-delete trainings.** Ended or removed ones get `archived_at`; archiving only happens after a *complete* calendar pass.
 - **Normalize at ingest, not per request.** Kind-specific field overloading (webinar title in `city`, etc.) is resolved in sync; the API serves clean stored data.
-- **Times are shown in Pacific (`America/Los_Angeles`)**, as WordPress does. Store real instants (`timestamptz`) plus the Pacific wall-clock values.
+- **Online times are Pacific (`America/Los_Angeles`)**, as WordPress shows. **In-person hours are local to the class's city**, although WordPress labels them Pacific: show them as "local time", never convert them, and treat their `startsAt`/`endsAt` as sort values only. Store real instants (`timestamptz`) plus the Pacific wall-clock values.
 - **"Register Now" uses WP's `registrationUrl` as-is** (Portal product page, or the webinar sign-up link). Never build it ourselves; hide the button when `registrationOpen` is false.
 - **Every API read goes through `ResponseCache.getOrLoad()`** (in-process → Redis → Postgres). Never query
   the database from a request without it. The sync calls `invalidate()` after changing data. Redis is

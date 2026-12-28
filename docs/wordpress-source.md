@@ -35,6 +35,9 @@ Validate each raw payload with a Zod schema in `src/wordpress/` first.
 - Never use the calendar `city` as a title. A training whose detail fails is not inserted.
 
 **Dates and times** (all Pacific unless a value has an offset)
+- **Exception:** in-person hours are local to the class's city, although WordPress labels them Pacific
+  (confirmed 2026-12-29). They are stored as given and shown as "local time". Their `startsAt`/`endsAt`
+  are therefore only good for sorting.
 - Store `startDate`/`endDate` (`date`) and `startTime`/`endTime` (`time`) exactly as WP gives them, plus
   `timezone`.
 - Compute `startsAt`/`endsAt` (`timestamptz`): for webinars use `startAt`/`endAt` (they carry an

@@ -17,7 +17,7 @@
 | `registration_url` | text null | "Register Now" target, as-is from WP |
 | `public_path` | text | `/training/{slug}` |
 | `start_date`, `end_date` | date | Pacific wall-clock |
-| `start_time`, `end_time` | time null | Pacific wall-clock |
+| `start_time`, `end_time` | time null | Wall-clock: local to the city in person, Pacific online |
 | `timezone` | text | `America/Los_Angeles` |
 | `starts_at`, `ends_at` | timestamptz | real instants, for sorting and filtering |
 | `multi_day` | boolean | |
@@ -60,7 +60,8 @@ Migrations via drizzle-kit (`drizzle/`); never edit an applied migration. Applie
 
 Implemented in `src/trainings/` and covered by `test/trainings.e2e-spec.ts`. Lists only show active trainings
 (`archived_at IS NULL`) that haven't ended (`end_date >= today`, Pacific), ordered by `starts_at`. Times are
-given as Pacific display strings plus ISO instants with the Pacific offset. Every read goes through the
+given as display strings (in person: local to the city; online: Pacific) plus ISO values with the Pacific offset,
+which are exact moments for online classes only. Every read goes through the
 response cache (docs/architecture.md → Caching).
 
 The response types are Zod schemas in `src/trainings/trainings.schemas.ts`; the OpenAPI document (Swagger UI at
@@ -78,7 +79,7 @@ summary; blank = no search; results keep start order; `%`/`_` are literal. `kind
   "items": [{
     "slug": "roanoke-virginia-01112027", "kind": "in-person", "title": "Roanoke, Virginia",
     "status": "open", "statusText": null,
-    "startDate": "2027-01-11", "endDate": "2027-01-11", "timeText": "8:00 AM – 6:00 PM PT",
+    "startDate": "2027-01-11", "endDate": "2027-01-11", "timeText": "8:00 AM – 6:00 PM local time",
     "startsAt": "2027-01-11T08:00:00-08:00",
     "location": { "city": "Roanoke", "state": "Virginia", "stateCode": "VA" },
     "displayPrice": "$249.00", "imageUrl": "…", "instructorName": "…", "courseNames": ["…"]
