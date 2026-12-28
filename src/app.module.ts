@@ -7,6 +7,7 @@ import { ScheduleModule } from '@nestjs/schedule';
 import { AuthModule } from './auth/auth.module.js';
 import { envSchema } from './config/env.js';
 import { DatabaseModule } from './database/database.module.js';
+import { LegalModule } from './legal/legal.module.js';
 import { MeModule } from './me/me.module.js';
 import { SyncModule } from './sync/sync.module.js';
 import { TrainingsModule } from './trainings/trainings.module.js';
@@ -33,6 +34,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     SyncModule,
     TrainingsModule,
     MeModule,
+    LegalModule,
   ],
 })
 export class AppModule {}
