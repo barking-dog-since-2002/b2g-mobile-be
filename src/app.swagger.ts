@@ -12,6 +12,7 @@ export function createApiDocument(app: INestApplication) {
         'WordPress every 10 minutes; times are Pacific.',
     )
     .setVersion('1')
+    .addBearerAuth()
     .build();
   return SwaggerModule.createDocument(app, config);
 }

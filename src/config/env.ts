@@ -1,5 +1,13 @@
 import { z } from 'zod';
 
+/** Optional setting where an empty value (`KEY=`) means unset. */
+const optionalText = <T extends z.ZodType>(schema: T) =>
+  z.preprocess(
+    (value) =>
+      typeof value === 'string' && value.trim() === '' ? undefined : value,
+    schema.optional(),
+  );
+
 /**
  * Every environment variable the app reads. Validated once at startup by
  * ConfigModule: a missing or malformed value stops the app at boot.
@@ -60,6 +68,18 @@ export const envSchema = z.object({
           ),
       ),
     ),
+
+  /**
+   * Clerk (sign-in). Secret: server only. Unset: public routes work, private
+   * routes answer 503.
+   */
+  CLERK_SECRET_KEY: optionalText(
+    z
+      .string()
+      .regex(/^sk_(test|live)_/, 'must start with sk_test_ or sk_live_'),
+  ),
+  /** Clerk's JWKS public key (PEM). Optional: checks tokens without a network call. */
+  CLERK_JWT_KEY: optionalText(z.string()),
 
   OBSERVE_APP_KEY: z.string().optional(),
   OBSERVE_APP_SECRET: z.string().optional(),

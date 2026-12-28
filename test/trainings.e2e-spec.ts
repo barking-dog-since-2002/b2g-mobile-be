@@ -392,7 +392,7 @@ describe('Trainings API /v1 (e2e)', () => {
       expect(res.headers['access-control-allow-origin']).toBe(origin);
       expect(res.headers['access-control-allow-methods']).toBe('GET,HEAD');
       expect(res.headers['access-control-allow-headers']).toBe(
-        'Accept,If-None-Match',
+        'Accept,Authorization,If-None-Match',
       );
       expect(res.headers['access-control-max-age']).toBe('600');
     });
@@ -423,6 +423,7 @@ describe('Trainings API /v1 (e2e)', () => {
     it('documents every route with its parameters and responses', () => {
       const doc = createApiDocument(app);
       expect(Object.keys(doc.paths).sort()).toEqual([
+        '/v1/me',
         '/v1/trainings',
         '/v1/trainings/filters',
         '/v1/trainings/groups',

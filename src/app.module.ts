@@ -4,8 +4,10 @@ import { LocksModule } from '@nestjs/locks';
 import { createObserveModule } from '@nestjs/observe';
 import { ResilienceModule } from '@nestjs/resilience';
 import { ScheduleModule } from '@nestjs/schedule';
+import { AuthModule } from './auth/auth.module.js';
 import { envSchema } from './config/env.js';
 import { DatabaseModule } from './database/database.module.js';
+import { MeModule } from './me/me.module.js';
 import { SyncModule } from './sync/sync.module.js';
 import { TrainingsModule } from './trainings/trainings.module.js';
 
@@ -26,8 +28,11 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     LocksModule.forRoot(),
     ResilienceModule.forRoot(),
     DatabaseModule,
+    // Every route needs sign-in unless marked @Public().
+    AuthModule,
     SyncModule,
     TrainingsModule,
+    MeModule,
   ],
 })
 export class AppModule {}

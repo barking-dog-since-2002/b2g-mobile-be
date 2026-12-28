@@ -1,3 +1,4 @@
+import { Public } from '@nestjs/authentication';
 import { Controller, Get, Header, Param, Query } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
@@ -37,6 +38,7 @@ const badRequest = ApiBadRequestResponse({
  * `Cache-Control` lets the app and any CDN reuse answers for a minute.
  */
 @ApiTags('trainings')
+@Public()
 @Controller({ path: 'trainings', version: '1' })
 export class TrainingsController {
   constructor(private readonly trainings: TrainingsService) {}

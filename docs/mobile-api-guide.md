@@ -1,7 +1,7 @@
 # Blue to Gold mobile API: how to use it
 
 This API gives the mobile app the Blue to Gold trainings: in-person classes, live online classes and
-free webinars. It is read-only. It needs no sign-in, and every response is JSON.
+free webinars. It is read-only. Trainings need no sign-in; `/v1/me` does. Every response is JSON.
 
 The data comes from the bluetogold.com website and is refreshed every 10 minutes. A change on the
 website (a new training, a sold-out class) reaches the API within about 20 minutes.
@@ -207,6 +207,25 @@ closes. The old slug still works and returns the training under its new `slug`. 
 
 **Not found:** an unknown, removed or ended training returns `404`. Show "This training is no longer
 available" and go back to the list.
+
+---
+
+## `GET /v1/me`: who is signed in
+
+Needs sign-in: send the Clerk session token as `Authorization: Bearer <token>`. Get it from Clerk's
+`getToken()` just before each request, because it lasts about a minute. Never log or store it.
+
+```json
+{ "id": "user_2abc", "email": "officer@example.test", "role": "student" }
+```
+
+`role` is `student` or `staff`. Don't cache the answer.
+
+| Status | Meaning | What the app does |
+|---|---|---|
+| 401 | Not signed in, token expired, or account deleted | Get a new token once; then ask to sign in |
+| 403 | The email address isn't verified | Ask the user to verify it |
+| 503 | Sign-in can't be checked right now | Offer to retry; don't sign the user out |
 
 ---
 

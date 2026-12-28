@@ -27,6 +27,7 @@ disappeared. The mobile API reads Redis first, then Postgres.
   optional for correctness: the cache fails open to Postgres.
 - **WP base URL comes from config (`WP_BASE_URL`).** Dev uses the local copy `http://bluegold.local/wp-json`. Never point at production (`https://portal.bluetogold.com/wp-json`) without the user's explicit OK — avoiding load on production is the reason this service exists.
 - **The mobile response is our own versioned contract (`/v1/...`).** Never pass raw WP payloads through.
+- **Every route needs sign-in unless marked `@Public()`** (trainings are). Email and role come from Clerk on every private request, never from the app or the token. Use `@CurrentUser()`; add `@UseGuards(StaffOnlyGuard)` for staff routes. Private answers are `private, no-store` and never go through `ResponseCache`. Never log tokens or emails.
 - A failed or partial sync must never wipe data: the API keeps serving the last good copy.
 
 ## Stack
@@ -60,6 +61,8 @@ invalidation and fail-open on Redis errors) · `@nestjs/schedule` for the sync j
 | `src/wordpress/` ✓ | `WordPressClient` (timeout + retries via `@nestjs/resilience`), Zod schemas for raw WP responses, real fixtures (no business logic) |
 | `src/sync/` ✓ | `SyncService` (calendar pass, detail pass, archiving, run log), `training.normalizer.ts` (pure, WP → row), `SyncRepository` (all SQL), `SyncScheduler` (cron + boot run), `sync-once.ts` (CLI). Cache invalidation: pending the API |
 | `src/trainings/` ✓ | `/v1/trainings` API: controller (HTTP only), service (cache + mapping), repository (queries), mapper (row → response), Zod query schemas |
+| `src/auth/` ✓ | Clerk sign-in: `ClerkAuth` provider for `@nestjs/authentication` (token check + user lookup), `StaffOnlyGuard` |
+| `src/me/` ✓ | `/v1/me`: the signed-in user |
 | `src/cache/` ✓ | `ResponseCache` (two-tier, single-flight, version-based invalidation), `RedisCacheStore` (ioredis, fail-fast) |
 | `src/common/` ✓ | `pacific-time.ts` (Temporal helpers), `SchemaPipe` (Zod validation of a whole query object), `openapi.ts` (Swagger entries generated from the Zod schemas: document a route with `@ApiQueryFrom` / `openApiSchema`, never hand-written shapes) |
 | `src/health/` | Liveness/readiness (DB, Redis, age of last successful sync) |
@@ -68,7 +71,7 @@ invalidation and fail-open on Redis errors) · `@nestjs/schedule` for the sync j
 
 See `.env.example`. `DATABASE_URL`, `MIGRATION_DATABASE_URL` (drizzle-kit only), `REDIS_URL`, `CACHE_TTL_SECONDS` (900) / `CACHE_LOCAL_TTL_MS` (60000) / `CACHE_LOCAL_MAX_ENTRIES` (1000), `WP_BASE_URL`, `PUBLIC_SITE_URL` (`https://bluetogold.com`, for share
 links), `SYNC_CRON` (default `*/10 * * * *`), `SYNC_CONCURRENCY` (default 4), `SYNC_REQUEST_DELAY_MS` (default 100), `SYNC_ENABLED` / `SYNC_ON_BOOT` (default true), `WP_TIMEOUT_MS`
-(default 60000 — the local copy is slow), `PORT` (`src/main.ts` defaults to 8000), `DOCS_ENABLED` (Swagger UI at `/docs`; default on except in production), `CORS_ORIGINS` (comma-separated web origins for the app's browser build; empty = no CORS), plus `OBSERVE_*` (see AGENTS.md).
+(default 60000 — the local copy is slow), `PORT` (`src/main.ts` defaults to 8000), `DOCS_ENABLED` (Swagger UI at `/docs`; default on except in production), `CORS_ORIGINS` (comma-separated web origins for the app's browser build; empty = no CORS), `CLERK_SECRET_KEY` (server only; empty = private routes answer 503), `CLERK_JWT_KEY` (optional public key, avoids a network call), plus `OBSERVE_*` (see AGENTS.md).
 
 ## Commands
 

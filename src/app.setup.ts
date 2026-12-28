@@ -9,13 +9,13 @@ export function configureApp(app: INestApplication): INestApplication {
   app.enableVersioning({ type: VersioningType.URI });
 
   // Browsers (the app's web build) may read responses only from these origins.
-  // Read-only API: no credentials, GET/HEAD only; ETag readable for If-None-Match.
+  // Read-only API: no cookies (sign-in is a bearer token), GET/HEAD only; ETag readable for If-None-Match.
   const origins = config.get('CORS_ORIGINS', { infer: true });
   if (origins.length > 0) {
     app.enableCors({
       origin: origins,
       methods: ['GET', 'HEAD'],
-      allowedHeaders: ['Accept', 'If-None-Match'],
+      allowedHeaders: ['Accept', 'Authorization', 'If-None-Match'],
       exposedHeaders: ['ETag'],
       maxAge: 600,
     });
