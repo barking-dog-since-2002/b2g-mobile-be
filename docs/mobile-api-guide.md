@@ -12,7 +12,7 @@ website (a new training, a sold-out class) reaches the API within about 20 minut
 |---|---|
 | Local (developer's computer) | `http://localhost:8000` |
 | Android emulator → developer's computer | `http://10.0.2.2:8000` |
-| Production | not decided yet |
+| Production | `https://mobile-api.bluetogold.com` |
 
 Every path starts with the version: `/v1/...`.
 

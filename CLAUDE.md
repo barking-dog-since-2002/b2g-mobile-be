@@ -63,6 +63,7 @@ invalidation and fail-open on Redis errors) · `@nestjs/schedule` for the sync j
 | `src/trainings/` ✓ | `/v1/trainings` API: controller (HTTP only), service (cache + mapping), repository (queries), mapper (row → response), Zod query schemas |
 | `src/auth/` ✓ | Clerk sign-in: `ClerkAuth` provider for `@nestjs/authentication` (token check + user lookup), `StaffOnlyGuard` |
 | `src/me/` ✓ | `/v1/me`: the signed-in user |
+| `src/legal/` ✓ | `/privacy`: the app's privacy policy as a public web page (the App Store links to it). A draft until `PRIVACY_LAST_UPDATED` is set |
 | `src/cache/` ✓ | `ResponseCache` (two-tier, single-flight, version-based invalidation), `RedisCacheStore` (ioredis, fail-fast) |
 | `src/common/` ✓ | `pacific-time.ts` (Temporal helpers), `SchemaPipe` (Zod validation of a whole query object), `openapi.ts` (Swagger entries generated from the Zod schemas: document a route with `@ApiQueryFrom` / `openApiSchema`, never hand-written shapes) |
 | `src/health/` | Liveness/readiness (DB, Redis, age of last successful sync) |

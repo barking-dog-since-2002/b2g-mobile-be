@@ -13,7 +13,7 @@ migrate: runs pending migrations before the app starts, then exits
 
 - **A server:** 1 vCPU and 2 GB RAM is enough. With 1 GB, add swap (step 2), because building the
   image needs about 1 GB.
-- **A domain name for the API**, e.g. `api.bluetogold.com`, with a DNS **A record** pointing at the
+- **A domain name for the API**, e.g. `mobile-api.bluetogold.com`, with a DNS **A record** pointing at the
   server's IP address. Caddy needs it to get the HTTPS certificate.
 - **Your decision on the WordPress source.** The server can't see the local copy (`bluegold.local`), so
   it must sync from the live site, `https://portal.bluetogold.com/wp-json`. That is about 160 paced
@@ -66,7 +66,7 @@ Create `~/b2g-mobile-be/.env` (`nano .env`). Write it on the server, never commi
 readable only by you (`chmod 600 .env`).
 
 ```bash
-API_DOMAIN=api.bluetogold.com
+API_DOMAIN=mobile-api.bluetogold.com
 
 # Supabase
 DATABASE_URL=postgresql://...:6543/postgres          # transaction pooler
@@ -103,10 +103,13 @@ certificate, and the first sync fills the database from the live site (about 2â€
 ```bash
 docker compose -f docker-compose.prod.yml ps              # app, redis, caddy: running; migrate: exited (0)
 docker compose -f docker-compose.prod.yml logs -f app     # "Redis connected", then "Sync (boot) finished: success"
-curl https://api.bluetogold.com/v1/trainings?perPage=1    # from your PC
+curl https://mobile-api.bluetogold.com/v1/trainings?perPage=1    # from your PC
 ```
 
-Then give the app developers the base URL `https://api.bluetogold.com` (and update the table in
+Open `https://mobile-api.bluetogold.com/privacy` on a phone too: it is the app's privacy policy, which the App Store links to.
+Before it goes public, set `PRIVACY_LAST_UPDATED` in `src/legal/privacy-policy.html.ts`; until then the page says "Draft".
+
+Then give the app developers the base URL `https://mobile-api.bluetogold.com` (and update the table in
 `docs/mobile-api-guide.md`).
 
 ## Updating
