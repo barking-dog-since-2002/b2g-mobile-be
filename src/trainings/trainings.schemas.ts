@@ -117,11 +117,15 @@ export const trainingListItemSchema = z.object({
   startDate: z.iso.date().describe('Pacific date'),
   endDate: z.iso.date().describe('Pacific date'),
   timeText: nullableString.describe(
-    'e.g. `8:00 AM – 5:00 PM PT`; null when WordPress gives no time',
+    'e.g. `8:00 AM – 5:00 PM local time` (in person) or `10:00 AM PT` ' +
+      '(online); null when WordPress gives no time',
   ),
   startsAt: z.iso
     .datetime({ offset: true })
-    .describe('ISO 8601 with the Pacific offset'),
+    .describe(
+      'ISO 8601 with the Pacific offset. An exact moment for online classes ' +
+        'only: in-person hours are local to the city, so do not convert them',
+    ),
   location: locationSummary.nullable().describe('In-person only'),
   displayPrice: nullableString,
   imageUrl: nullableString,

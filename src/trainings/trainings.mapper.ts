@@ -85,12 +85,18 @@ export function toDetail(row: Training, publicSiteUrl: string): TrainingDetail {
   };
 }
 
-/** `8:00 AM – 5:00 PM PT`, `10:00 AM PT`, or null without a start time. */
+/**
+ * `8:00 AM – 5:00 PM local time` in person, `10:00 AM PT` online, or null without a start time.
+ *
+ * WordPress labels every class Pacific, but in-person hours are local to the class's city
+ * (confirmed by Blue to Gold, 2026-12-29). Only the label changes; the hours are never converted.
+ */
 export function timeText(
-  row: Pick<Training, 'startTime' | 'endTime' | 'timezone'>,
+  row: Pick<Training, 'kind' | 'startTime' | 'endTime' | 'timezone'>,
 ): string | null {
   if (!row.startTime) return null;
-  const zone = row.timezone === PACIFIC ? 'PT' : row.timezone;
+  const online = row.timezone === PACIFIC ? 'PT' : row.timezone;
+  const zone = row.kind === 'in-person' ? 'local time' : online;
   const start = formatClock(row.startTime);
   const end =
     row.endTime && row.endTime !== row.startTime

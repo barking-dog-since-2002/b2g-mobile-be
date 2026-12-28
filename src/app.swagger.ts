@@ -9,7 +9,8 @@ export function createApiDocument(app: INestApplication) {
     .setTitle('Blue to Gold mobile API')
     .setDescription(
       'Backend for the Blue to Gold mobile app. Trainings are synced from ' +
-        'WordPress every 10 minutes; times are Pacific.',
+        'WordPress every 10 minutes; in-person times are local to the city, ' +
+        'online times are Pacific.',
     )
     .setVersion('1')
     .addBearerAuth()

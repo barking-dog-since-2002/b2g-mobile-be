@@ -14,7 +14,7 @@ const VERSION_CHECK_MS = 5_000;
  *
  *   in-process LRU  →  Redis  →  loader (the database)
  *
- * - Keys carry the data version (`b2g:v1:g{version}:{key}`). `invalidate()`
+ * - Keys carry the data version (`b2g:v2:g{version}:{key}`). `invalidate()`
  *   bumps the version, which retires every key at once on every instance
  *   (each re-reads the version within VERSION_CHECK_MS). Old keys expire by TTL.
  * - Concurrent misses for one key share one load (single flight), so a burst
@@ -52,7 +52,7 @@ export class ResponseCache {
 
   /** The cached value for `key`, or what `load` returns (then cached). */
   async getOrLoad<T>(key: string, load: () => Promise<T>): Promise<T> {
-    const fullKey = `b2g:v1:g${await this.currentVersion()}:${key}`;
+    const fullKey = `b2g:v2:g${await this.currentVersion()}:${key}`;
 
     const hit = this.local.get(fullKey);
     if (hit) return hit.value as T;
